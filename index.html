@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ru" class="preloading">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#080c08">
+<title>Мирбасит — IT Developer</title>
+<link rel="stylesheet" href="./img/photo_2026-07-08_20-33-11.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #080c08;
+    --surface: #111a11;
+    --card:    #152015;
+    --border:  #1e3a1e;
+    --green:   #00ff6a;
+    --green2:  #00cc55;
+    --green3:  #00ff6a33;
+    --muted:   #4a7a4a;
+    --text:    #c8e6c8;
+    --dim:     #6b9e6b;
+    --white:   #f0fff0;
+  }
+
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    width: 100%;
+    position: relative;
+  }
+
+  body.no-scroll { overflow: hidden; height: 100vh; }
+
+  img { max-width: 100%; }
+
+  /* ── CANVAS BG ── */
+  #bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── PRELOADER ── */
+  #preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #preloader.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #preloader::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100% 34px,
+      linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 34px 100%;
+    opacity: 0.15;
+    mask-image: radial-gradient(circle at 50% 50%, black, transparent 75%);
+  }
+  .preloader-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px;
+  }
+  .preloader-mark {
+    width: clamp(48px, 10vw, 64px);
+    height: clamp(48px, 10vw, 64px);
+    border: 1.5px solid var(--green);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--green);
+    margin-bottom: clamp(18px, 4vw, 28px);
+    opacity: 0;
+    animation: mark-in 0.6s 0.1s ease forwards;
+    box-shadow: 0 0 24px var(--green3);
+  }
+  @keyframes mark-in {
+    from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  .preloader-word {
+    display: flex;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(28px, 8vw, 64px);
+    letter-spacing: clamp(2px, 1.2vw, 10px);
+    color: var(--white);
+    text-shadow: 0 0 24px var(--green3);
+  }
+  .preloader-word span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+    filter: blur(6px);
+    animation: letter-in 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .preloader-word span.accent { color: var(--green); }
+
+  @keyframes letter-in {
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  .preloader-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 2vw, 12px);
+    color: var(--dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: clamp(16px, 3vw, 22px);
+    opacity: 0;
+    animation: fadeup 0.6s 1.1s forwards;
+  }
+
+  .preloader-bar-track {
+    width: clamp(160px, 40vw, 260px);
+    height: 3px;
+    border-radius: 100px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: clamp(14px, 3vw, 20px);
+    opacity: 0;
+    animation: fadeup 0.6s 1.1s forwards;
+  }
+  .preloader-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--green2), var(--green));
+    box-shadow: 0 0 10px rgba(0,255,106,0.5);
+    animation: bar-fill 1.3s 1.15s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  @keyframes bar-fill { to { width: 100%; } }
+
+  .preloader-glitch {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 48%, var(--green3) 50%, transparent 52%);
+    opacity: 0;
+    animation: glitch-sweep 2.2s 1.5s ease-out forwards;
+  }
+  @keyframes glitch-sweep {
+    0%   { opacity: 0.6; transform: translateY(-100%); }
+    60%  { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(100%); }
+  }
+
+  /* pause hero entrance animations until preloader has finished */
+  html.preloading .hero-label,
+  html.preloading header h1,
+  html.preloading .hero-age,
+  html.preloading .hero-desc,
+  html.preloading .badges,
+  html.preloading .scroll-hint {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #preloader { transition: none; }
+    .preloader-mark, .preloader-word span, .preloader-sub, .preloader-bar-track, .preloader-bar-fill, .preloader-glitch {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      width: 100% !important;
+    }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 16px clamp(16px, 5vw, 48px);
+    padding-left: max(clamp(16px, 5vw, 48px), env(safe-area-inset-left));
+    padding-right: max(clamp(16px, 5vw, 48px), env(safe-area-inset-right));
+    padding-top: max(16px, env(safe-area-inset-top));
+    background: rgba(8,12,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px var(--green3);
+    flex-shrink: 0;
+  }
+  .nav-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(13px, 2.6vw, 18px);
+    letter-spacing: clamp(1px, 0.6vw, 3px);
+    color: var(--text);
+    text-shadow: 0 0 16px var(--green3);
+    white-space: nowrap;
+    user-select: none;
+  }
+  .nav-brand span { color: var(--green); }
+
+  .lang-switch {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 1.5vw, 12px);
+    color: var(--dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .lang-btn:hover { color: var(--green); border-color: var(--green); }
+  .lang-btn.active {
+    color: var(--black);
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 12px var(--green3);
+    font-weight: 700;
+  }
+
+  /* ── LAYOUT ── */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 5vw, 48px);
+  }
+
+  /* ── HERO ── */
+  header {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 100px clamp(16px, 5vw, 48px) 80px;
+    z-index: 1;
+  }
+
+  .logo {
+    width: clamp(72px, 14vw, 100px);
+    height: clamp(72px, 14vw, 100px);
+    border: 2px solid var(--green);
+    border-radius: clamp(14px, 3vw, 20px);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: clamp(20px, 4vw, 36px);
+    animation: pulse-logo 3s ease-in-out infinite;
+    position: relative; overflow: hidden;
+  }
+  .logo::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(0,255,106,0.08) 100%);
+  }
+
+  @keyframes pulse-logo {
+    0%,100% { box-shadow: 0 0 20px var(--green3), 0 0 40px var(--green3); }
+    50%      { box-shadow: 0 0 40px rgba(0,255,106,0.5), 0 0 80px rgba(0,255,106,0.3); }
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 2vw, 12px);
+    color: var(--green);
+    letter-spacing: clamp(2px, 1vw, 4px);
+    text-transform: uppercase;
+    margin-bottom: clamp(10px, 2vw, 16px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.2s forwards;
+  }
+
+  h1 {
+    font-size: clamp(36px, 10vw, 80px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: clamp(-1px, -0.2vw, -2px);
+    margin-bottom: clamp(10px, 2vw, 16px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.4s forwards;
+    word-break: keep-all;
+  }
+  h1 span { color: var(--green); }
+
+  .hero-age {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(11px, 2.5vw, 14px);
+    color: var(--dim);
+    margin-bottom: clamp(16px, 3vw, 28px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.6s forwards;
+    line-height: 1.8;
+  }
+
+  .hero-desc {
+    font-size: clamp(14px, 2.5vw, 17px);
+    color: var(--text);
+    max-width: min(500px, 90vw);
+    line-height: 1.7;
+    margin-bottom: clamp(28px, 5vw, 48px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.8s forwards;
+  }
+
+  .badges {
+    display: flex;
+    gap: clamp(8px, 2vw, 12px);
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeup 0.8s 1s forwards;
+  }
+  .badge {
+    padding: clamp(6px, 1.5vw, 8px) clamp(12px, 3vw, 20px);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 2vw, 12px);
+    color: var(--green);
+    background: var(--card);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: clamp(20px, 4vh, 36px);
+    left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: fadeup 0.8s 1.4s forwards;
+  }
+  .scroll-hint span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  .scroll-arrow {
+    width: 1px; height: clamp(24px, 4vh, 40px);
+    background: linear-gradient(to bottom, var(--green), transparent);
+    animation: arrow-bounce 2s ease-in-out infinite;
+  }
+  @keyframes arrow-bounce {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50%      { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  @keyframes fadeup {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: clamp(48px, 8vw, 80px) 0;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: clamp(64px, 10vw, 84px);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(9px, 1.5vw, 11px);
+    color: var(--green);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -1px;
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+
+  /* ── ABOUT GRID ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: clamp(12px, 3vw, 24px);
+  }
+
+  .about-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: clamp(12px, 2vw, 16px);
+    padding: clamp(18px, 3vw, 28px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .about-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 20px var(--green3);
+  }
+  .about-card .icon { font-size: clamp(22px, 4vw, 28px); margin-bottom: 12px; }
+  .about-card h3 {
+    font-size: clamp(10px, 1.8vw, 13px);
+    font-weight: 600; color: var(--dim);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .about-card p {
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 600; color: var(--white);
+  }
+  .about-card p.green { color: var(--green); }
+
+  /* ── SKILLS ── */
+  .skill-item { margin-bottom: clamp(24px, 4vw, 36px); }
+  .skill-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .skill-left { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .skill-name {
+    font-size: clamp(14px, 2.5vw, 17px);
+    font-weight: 600; color: var(--white);
+    white-space: nowrap;
+  }
+  .skill-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 1.8vw, 12px);
+    color: var(--dim);
+  }
+  .skill-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 700; color: var(--green);
+    flex-shrink: 0;
+  }
+  .bar-track {
+    height: 6px; background: var(--surface);
+    border-radius: 100px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--green2), var(--green));
+    width: 0;
+    transition: width 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 10px rgba(0,255,106,0.4);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: clamp(20px, 4vw, 32px); }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: clamp(5px, 1vw, 7px); top: 6px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--green), var(--border));
+  }
+  .tl-item { position: relative; margin-bottom: clamp(24px, 4vw, 36px); }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: clamp(-18px, -3.5vw, -28px); top: 6px;
+    width: clamp(8px, 1.5vw, 10px); height: clamp(8px, 1.5vw, 10px);
+    border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 12px var(--green);
+  }
+  .tl-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(9px, 1.8vw, 11px);
+    color: var(--green); letter-spacing: 2px; margin-bottom: 4px;
+  }
+  .tl-title {
+    font-size: clamp(15px, 2.5vw, 18px);
+    font-weight: 600; color: var(--white); margin-bottom: 6px;
+  }
+  .tl-desc {
+    font-size: clamp(13px, 2vw, 14px);
+    color: var(--dim); line-height: 1.65;
+  }
+
+  /* ── CERTIFICATES ── */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: clamp(16px, 3vw, 28px);
+  }
+  .cert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: clamp(12px, 2vw, 16px);
+    padding: clamp(14px, 2.5vw, 20px);
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+  .cert-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 24px var(--green3);
+    transform: translateY(-4px);
+  }
+  .cert-frame {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .cert-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cert-caption {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cert-caption h3 {
+    font-size: clamp(13px, 2.2vw, 15px);
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .cert-desc {
+    font-size: clamp(11px, 1.8vw, 13px);
+    color: var(--dim);
+    line-height: 1.6;
+  }
+  .cert-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(9px, 1.6vw, 11px);
+    color: var(--green);
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  /* ── HOBBIES ── */
+  .hobby-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.5vw, 18px);
+  }
+  .hobby-item {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(12px, 3vw, 18px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: clamp(12px, 2vw, 16px);
+    padding: clamp(16px, 3vw, 22px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .hobby-item:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 20px var(--green3);
+  }
+  .hobby-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(20px, 4vw, 26px);
+    font-weight: 700;
+    color: var(--green);
+    flex-shrink: 0;
+    min-width: 32px;
+  }
+  .hobby-text {
+    font-size: clamp(14px, 2.3vw, 16px);
+    color: var(--text);
+    line-height: 1.6;
+    padding-top: 2px;
+  }
+
+  /* ── TELEGRAM ── */
+  .tg-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: clamp(14px, 2.5vw, 20px);
+    padding: clamp(20px, 4vw, 32px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .tg-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 24px var(--green3);
+  }
+  .tg-info h3 {
+    font-size: clamp(16px, 3vw, 20px);
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .tg-info p {
+    font-size: clamp(13px, 2.2vw, 15px);
+    color: var(--dim);
+    max-width: 480px;
+    line-height: 1.6;
+  }
+  .tg-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(12px, 2vw, 14px);
+    font-weight: 700;
+    color: var(--black);
+    background: var(--green);
+    border: none;
+    border-radius: 100px;
+    padding: clamp(12px, 2.5vw, 14px) clamp(22px, 4vw, 30px);
+    text-decoration: none;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    box-shadow: 0 0 16px var(--green3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+  }
+  .tg-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px rgba(0,255,106,0.5);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: clamp(40px, 7vw, 60px) clamp(16px, 5vw, 48px) clamp(28px, 5vw, 40px);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(24px, 5vw, 32px);
+    font-weight: 700; color: var(--green); margin-bottom: 8px;
+  }
+  .footer-name {
+    font-size: clamp(12px, 2vw, 14px);
+    color: var(--dim); margin-bottom: clamp(16px, 3vw, 24px);
+  }
+  .footer-bday {
+    display: inline-flex;
+    align-items: center; gap: 8px;
+    flex-wrap: wrap; justify-content: center;
+    padding: clamp(10px, 2vw, 12px) clamp(16px, 4vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: var(--card);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(11px, 2vw, 13px);
+    color: var(--text);
+    margin-bottom: clamp(20px, 4vw, 32px);
+  }
+  .footer-bday span { color: var(--green); }
+  .footer-copy {
+    font-size: clamp(10px, 1.8vw, 12px);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .footer-copy a {
+    color: var(--green);
+    text-decoration: none;
+  }
+  .footer-copy a:hover { text-decoration: underline; }
+
+  /* ── REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ── LARGE DESKTOP (1400px+) ── */
+  @media (min-width: 1400px) {
+    .wrap { max-width: 980px; }
+  }
+
+  /* ── LAPTOP / SMALL DESKTOP (992–1199px) ── */
+  @media (max-width: 1199px) {
+    .wrap { max-width: 800px; }
+  }
+
+  /* ── TABLET LANDSCAPE (768–991px) ── */
+  @media (max-width: 991px) {
+    nav { padding: 14px clamp(14px, 4vw, 32px); }
+    .wrap { max-width: 100%; }
+    .certs-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── TABLET PORTRAIT (600–767px) ── */
+  @media (max-width: 767px) {
+    header { padding-top: 90px; }
+    .about-grid { grid-template-columns: 1fr 1fr; }
+    .certs-grid { grid-template-columns: 1fr; }
+    .tg-card { flex-direction: column; align-items: flex-start; text-align: left; }
+    .tg-btn { width: 100%; text-align: center; }
+  }
+
+  /* ── MOBILE (≤480px) ── */
+  @media (max-width: 480px) {
+    nav { padding: 12px 16px; }
+    .nav-brand { font-size: 12px; letter-spacing: 1px; }
+    .hero-age { font-size: 11px; letter-spacing: 0; line-height: 1.6; }
+    .badges { gap: 8px; }
+    .about-grid { grid-template-columns: 1fr 1fr; }
+    .timeline { padding-left: 22px; }
+    .footer-bday { flex-direction: column; gap: 2px; text-align: center; }
+  }
+
+  /* ── SMALL MOBILE (≤380px) ── */
+  @media (max-width: 380px) {
+    .nav-logo { width: 34px; height: 34px; font-size: 18px; }
+    .nav-brand { font-size: 11px; }
+    .lang-btn { padding: 4px 7px; font-size: 10px; }
+    .about-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+    .badge { padding: 5px 10px; font-size: 10px; }
+  }
+
+  /* ── SHORT / LANDSCAPE PHONE ── */
+  @media (max-height: 480px) and (orientation: landscape) {
+    header { min-height: 100svh; padding: 90px 20px 40px; }
+    .logo { display: none; }
+    .scroll-hint { display: none; }
+  }
+
+  /* ── FINE POINTER (mouse) vs COARSE (touch) ── */
+  @media (hover: none) {
+    .about-card:hover, .cert-card:hover, .hobby-item:hover, .tg-card:hover {
+      box-shadow: none;
+    }
+  }
+
+  /* ── Reduce motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    #bg { display: none; }
+  }
+</style>
+</head>
+<body class="no-scroll">
+
+<div id="preloader" role="status" aria-live="polite" aria-label="Загрузка сайта FENOMALL">
+  <div class="preloader-glitch"></div>
+  <div class="preloader-inner">
+    <div class="preloader-mark">F</div>
+    <div class="preloader-word" aria-hidden="true">
+      <span style="animation-delay:.05s">F</span><span style="animation-delay:.11s">E</span><span style="animation-delay:.17s" class="accent">N</span><span style="animation-delay:.23s">O</span><span style="animation-delay:.29s">M</span><span style="animation-delay:.35s" class="accent">A</span><span style="animation-delay:.41s">L</span><span style="animation-delay:.47s">L</span>
+    </div>
+    <p class="preloader-sub">// добро пожаловать</p>
+    <div class="preloader-bar-track"><div class="preloader-bar-fill"></div></div>
+  </div>
+</div>
+
+<canvas id="bg"></canvas>
+
+<nav>
+  <div class="nav-logo">M</div>
+  <div class="nav-brand">FENOM<span>ALL</span></div>
+  <div class="lang-switch">
+    <button class="lang-btn active" data-lang="ru">RU</button>
+    <button class="lang-btn" data-lang="uz">UZ</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+</nav>
+
+
+<header>
+  <div class="logo">M</div>
+  <p class="hero-label" data-i18n="hero.label">// IT Developer Portfolio</p>
+  <h1>Мир<span>басит</span></h1>
+  <p class="hero-age" data-i18n="hero.age">Возраст: 14 лет &nbsp;|&nbsp; Дата рождения: 01.06.2012</p>
+  <p class="hero-desc" data-i18n="hero.desc">Молодой IT-разработчик со страстью к коду. Специализируется на фронтенд-разработке и Python. Уже 3 года в IT.</p>
+  <div class="badges">
+    <span class="badge" data-i18n="badge.frontend">Frontend Dev</span>
+    <span class="badge" data-i18n="badge.python">Python Dev</span>
+    <span class="badge" data-i18n="badge.exp">3 года опыта</span>
+  </div>
+  <div class="scroll-hint">
+    <span data-i18n="hero.scroll">scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="about">
+      <p class="section-label reveal" data-i18n="about.label">about</p>
+      <h2 class="reveal" data-i18n="about.heading">Кто я такой</h2>
+      <div class="about-grid">
+        <div class="about-card reveal">
+          <div class="icon">👤</div>
+          <h3 data-i18n="about.name.label">Имя</h3>
+          <p>Мирбасит</p>
+        </div>
+        <div class="about-card reveal">
+          <div class="icon">🎂</div>
+          <h3 data-i18n="about.age.label">Возраст</h3>
+          <p class="green" data-i18n="about.age.value">14 лет</p>
+        </div>
+        <div class="about-card reveal">
+          <div class="icon">💼</div>
+          <h3 data-i18n="about.spec.label">Специальность</h3>
+          <p>IT Developer</p>
+        </div>
+        <div class="about-card reveal">
+          <div class="icon">⚡</div>
+          <h3 data-i18n="about.exp.label">Опыт</h3>
+          <p class="green" data-i18n="about.exp.value">3 года</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <p class="section-label reveal" data-i18n="skills.label"> skills</p>
+      <h2 class="reveal" data-i18n="skills.heading">Мои навыки</h2>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">Frontend Development</span>
+            <span class="skill-sub" data-i18n="skills.frontend.sub">2 года</span>
+          </div>
+          <span class="skill-pct">98%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="98"></div></div>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">Python</span>
+            <span class="skill-sub" data-i18n="skills.python.sub">1 год</span>
+          </div>
+          <span class="skill-pct">87%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="87"></div></div>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">HTML &amp; CSS</span>
+            <span class="skill-sub" data-i18n="skills.html.sub">база фронтенда</span>
+          </div>
+          <span class="skill-pct">99%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="99"></div></div>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">JavaScript</span>
+            <span class="skill-sub" data-i18n="skills.js.sub">интерактивность</span>
+          </div>
+          <span class="skill-pct">94%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="94"></div></div>
+      </div>
+    </section>
+
+    <section id="exp">
+      <p class="section-label reveal" data-i18n="exp.label"> experience</p>
+      <h2 class="reveal" data-i18n="exp.heading">Мой путь</h2>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-year" data-i18n="exp.item1.year">2023 — НАЧАЛО</div>
+          <div class="tl-title" data-i18n="exp.item1.title">Первые шаги в IT</div>
+          <div class="tl-desc" data-i18n="exp.item1.desc">Начал изучать основы программирования, познакомился с HTML и CSS. Создал первые веб-страницы.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-year" data-i18n="exp.item2.year">2024 — ФРОНТЕНД</div>
+          <div class="tl-title" data-i18n="exp.item2.title">Frontend Development</div>
+          <div class="tl-desc" data-i18n="exp.item2.desc">Углубился в JavaScript, научился создавать интерактивные сайты. Активно практиковался в UI-разработке.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-year" data-i18n="exp.item3.year">2025 — PYTHON</div>
+          <div class="tl-title" data-i18n="exp.item3.title">Python Programming</div>
+          <div class="tl-desc" data-i18n="exp.item3.desc">Освоил Python — скрипты, автоматизация задач и основы бэкенда. Расширил стек навыков.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-year" data-i18n="exp.item4.year">2026 — СЕЙЧАС</div>
+          <div class="tl-title" data-i18n="exp.item4.title">Полноценный IT-специалист</div>
+          <div class="tl-desc" data-i18n="exp.item4.desc">3 года практического опыта. Frontend 98%, Python 87%. Продолжает развиваться каждый день.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="certs">
+      <p class="section-label reveal" data-i18n="certs.label"> certificates</p>
+      <h2 class="reveal" data-i18n="certs.heading">Мои сертификаты</h2>
+      <div class="certs-grid">
+        <div class="cert-card reveal">
+          <div class="cert-frame">
+            <img src="./img/photo_2026-07-08_20-33-11.jpg" alt="Сертификат">          </div>
+          <div class="cert-caption">
+            <div>
+              <h3>Mars IT School</h3>
+              <p class="cert-desc" data-i18n="certs.item1.desc">Сертификат подтверждает успешное завершение курса Backend-разработки в Mars IT School. В ходе обучения были изучены основы серверной разработки, программирование на Python, работа с базами данных, API и создание веб-приложений.</p>
+            </div>
+            <span class="cert-badge">Backend</span>
+          </div>
+        </div>
+        <div class="cert-card reveal">
+          <div class="cert-frame">
+           <img src="./img/photo_2026-07-08_20-33-16.jpg" alt="Сертификат">
+          </div>
+          <div class="cert-caption">
+            <h3 data-i18n="certs.item2.title">Фронтенд-разработчик</h3>
+            <span class="cert-badge">Frontend</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hobbies">
+      <p class="section-label reveal" data-i18n="hobbies.label">// hobbies</p>
+      <h2 class="reveal" data-i18n="hobbies.heading">Мои увлечения</h2>
+      <div class="hobby-list">
+        <div class="hobby-item reveal">
+          <span class="hobby-num">01</span>
+          <span class="hobby-text" data-i18n="hobbies.item1">Люблю в свободное время делать небольшие проекты.</span>
+        </div>
+        <div class="hobby-item reveal">
+          <span class="hobby-num">02</span>
+          <span class="hobby-text" data-i18n="hobbies.item2">Когда мне скучно, запускаю CS 2 или PUBG Mobile, чтобы повеселиться с друзьями.</span>
+        </div>
+        <div class="hobby-item reveal">
+          <span class="hobby-num">03</span>
+          <span class="hobby-text" data-i18n="hobbies.item3">Мой любимый спорт — плавание и бокс.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="telegram">
+      <p class="section-label reveal" data-i18n="telegram.label">// telegram</p>
+      <h2 class="reveal" data-i18n="telegram.heading">Мой телеграм канал</h2>
+      <div class="tg-card reveal">
+        <div class="tg-info">
+          <h3 data-i18n="telegram.name">Telegram-канал</h3>
+          <p data-i18n="telegram.desc">Подписывайся, чтобы следить за моими проектами и обновлениями.</p>
+        </div>
+        <a class="tg-btn" href="https://t.me/+Yv0iTGajtcgyYzky" target="_blank" rel="noopener noreferrer" data-i18n="telegram.button">Открыть канал</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer id="footer">
+  <div class="footer-logo">M</div>
+  <div class="footer-name">Мирбасит — IT Developer</div>
+  <div class="footer-bday">🎂 <span data-i18n="footer.bdayLabel">Дата рождения:</span> <span>01 января 2012 года</span></div>
+  <div class="footer-copy"><span data-i18n="footer.contactLabel">СВЯЗЬ СО МНОЙ:</span> <a href="https://t.me/ghoshttez" target="_blank" rel="noopener noreferrer">@ghoshttez</a></div>
+</footer>
+
+<script>
+/* ── PRELOADER ── */
+(function () {
+  const preloader = document.getElementById('preloader');
+  const html = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MIN_DISPLAY = reduceMotion ? 0 : 2100;
+  const started = Date.now();
+
+  function reveal() {
+    const elapsed = Date.now() - started;
+    const wait = Math.max(0, MIN_DISPLAY - elapsed);
+    setTimeout(() => {
+      preloader.classList.add('hide');
+      html.classList.remove('preloading');
+      document.body.classList.remove('no-scroll');
+      setTimeout(() => { preloader.style.display = 'none'; }, 750);
+    }, wait);
+  }
+
+  if (document.readyState === 'complete') {
+    reveal();
+  } else {
+    window.addEventListener('load', reveal);
+    /* fallback safety net in case load never fires */
+    setTimeout(reveal, 4000);
+  }
+})();
+
+/* ── CANVAS BG ── */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, cols, drops;
+const COL_W = 20;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cols  = Math.floor(W / COL_W);
+  drops = Array.from({ length: cols }, () => Math.random() * -100);
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Dot {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = 1 + Math.random() * 2;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.a = 0.3 + Math.random() * 0.6;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,255,106,${this.a})`;
+    ctx.fill();
+  }
+}
+
+/* fewer nodes on mobile for perf */
+const isMobile = window.innerWidth < 600;
+const nodes = Array.from({ length: isMobile ? 30 : 60 }, () => new Dot());
+
+function drawLines() {
+  const dist = isMobile ? 100 : 140;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i+1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const d  = Math.sqrt(dx*dx + dy*dy);
+      if (d < dist) {
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = `rgba(0,255,106,${0.12*(1-d/dist)})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+let frame = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  ctx.clearRect(0, 0, W, H);
+
+  /* matrix rain */
+  ctx.font = `${COL_W-4}px 'JetBrains Mono', monospace`;
+  for (let i = 0; i < cols; i++) {
+    ctx.fillStyle = 'rgba(0,255,106,0.04)';
+    ctx.fillText(String.fromCharCode(0x30A0 + Math.random()*96), i*COL_W, drops[i]*COL_W);
+    if (drops[i]*COL_W > H && Math.random() > 0.975) drops[i] = 0;
+    drops[i] += 0.35;
+  }
+
+  drawLines();
+  nodes.forEach(n => { n.update(); n.draw(); });
+
+  /* scanline */
+  const sy = (frame*1.5) % (H+40) - 20;
+  const g  = ctx.createLinearGradient(0, sy, 0, sy+40);
+  g.addColorStop(0, 'rgba(0,255,106,0)');
+  g.addColorStop(0.5, 'rgba(0,255,106,0.03)');
+  g.addColorStop(1, 'rgba(0,255,106,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, sy, W, 40);
+  frame++;
+}
+animate();
+
+/* ── REVEAL ── */
+const io = new IntersectionObserver(e => {
+  e.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ── SKILL BARS ── */
+const bio = new IntersectionObserver(e => {
+  e.forEach(x => { if (x.isIntersecting) { x.target.style.width = x.target.dataset.width+'%'; bio.unobserve(x.target); } });
+}, { threshold: 0.4 });
+document.querySelectorAll('.bar-fill').forEach(b => bio.observe(b));
+
+/* ── SMOOTH SCROLL for nav ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+/* ── I18N / LANGUAGE SWITCH ── */
+const translations = {
+  ru: {
+    'nav.exp': '// опыт',
+    'nav.certs': '// сертификаты',
+    'nav.hobbies': '// увлечения',
+    'nav.footer': '// контакт',
+    'hero.label': '// IT Developer Portfolio',
+    'hero.age': 'Возраст: 14 лет \u00A0|\u00A0 Дата рождения: 01.01.2012',
+    'hero.desc': 'Молодой IT-разработчик со страстью к коду. Специализируется на фронтенд-разработке и Python. Уже 3 года в IT.',
+    'hero.scroll': 'scroll',
+    'badge.frontend': 'Frontend Dev',
+    'badge.python': 'Python Dev',
+    'badge.exp': '3 года опыта',
+    'about.label': '// about',
+    'about.heading': 'Кто я такой',
+    'about.name.label': 'Имя',
+    'about.age.label': 'Возраст',
+    'about.age.value': '14 лет',
+    'about.spec.label': 'Специальность',
+    'about.exp.label': 'Опыт',
+    'about.exp.value': '3 года',
+    'skills.label': '// skills',
+    'skills.heading': 'Мои навыки',
+    'skills.frontend.sub': '2 года',
+    'skills.python.sub': '1 год',
+    'skills.html.sub': 'база фронтенда',
+    'skills.js.sub': 'интерактивность',
+    'exp.label': '// experience',
+    'exp.heading': 'Мой путь',
+    'exp.item1.year': '2023 — НАЧАЛО',
+    'exp.item1.title': 'Первые шаги в IT',
+    'exp.item1.desc': 'Начал изучать основы программирования, познакомился с HTML и CSS. Создал первые веб-страницы.',
+    'exp.item2.year': '2024 — ФРОНТЕНД',
+    'exp.item2.title': 'Frontend Development',
+    'exp.item2.desc': 'Углубился в JavaScript, научился создавать интерактивные сайты. Активно практиковался в UI-разработке.',
+    'exp.item3.year': '2025 — PYTHON',
+    'exp.item3.title': 'Python Programming',
+    'exp.item3.desc': 'Освоил Python — скрипты, автоматизация задач и основы бэкенда. Расширил стек навыков.',
+    'exp.item4.year': '2026 — СЕЙЧАС',
+    'exp.item4.title': 'Полноценный IT-специалист',
+    'exp.item4.desc': '3 года практического опыта. Frontend 98%, Python 87%. Продолжает развиваться каждый день.',
+    'certs.label': '// certificates',
+    'certs.heading': 'Мои сертификаты',
+    'certs.item1.desc': 'Сертификат подтверждает успешное завершение курса Backend-разработки в Mars IT School. В ходе обучения были изучены основы серверной разработки, программирование на Python, работа с базами данных, API и создание веб-приложений.',
+    'certs.item2.title': 'Фронтенд-разработчик',
+    'hobbies.label': '// hobbies',
+    'hobbies.heading': 'Мои увлечения',
+    'hobbies.item1': 'Люблю в свободное время делать небольшие проекты.',
+    'hobbies.item2': 'Когда мне скучно, запускаю CS 2 или PUBG Mobile, чтобы повеселиться с друзьями.',
+    'hobbies.item3': 'Мой любимый спорт — плавание и бокс.',
+    'telegram.label': '// telegram',
+    'telegram.heading': 'Мой телеграм канал',
+    'telegram.name': 'Telegram-канал',
+    'telegram.desc': 'Подписывайся, чтобы следить за моими проектами и обновлениями.',
+    'telegram.button': 'Открыть канал',
+    'footer.bdayLabel': 'Дата рождения:',
+    'footer.contactLabel': 'СВЯЗЬ СО МНОЙ:'
+  },
+  uz: {
+    'nav.exp': '// tajriba',
+    'nav.certs': '// sertifikatlar',
+    'nav.hobbies': '// qiziqishlar',
+    'nav.footer': '// aloqa',
+    'hero.label': '// IT Developer Portfolio',
+    'hero.age': 'Yosh: 14 \u00A0|\u00A0 Tug\u2018ilgan sana: 01.01.2012',
+    'hero.desc': 'Kodlashga ishtiyoqi bo\u2018lgan yosh IT-dasturchi. Frontend va Python bo\u2018yicha ixtisoslashgan. IT sohasida 3 yildan beri faoliyat yuritmoqda.',
+    'hero.scroll': 'pastga',
+    'badge.frontend': 'Frontend Dev',
+    'badge.python': 'Python Dev',
+    'badge.exp': '3 yillik tajriba',
+    'about.label': '// about',
+    'about.heading': 'Men kimman',
+    'about.name.label': 'Ism',
+    'about.age.label': 'Yosh',
+    'about.age.value': '14 yosh',
+    'about.spec.label': 'Mutaxassislik',
+    'about.exp.label': 'Tajriba',
+    'about.exp.value': '3 yil',
+    'skills.label': '// skills',
+    'skills.heading': 'Mening ko\u2018nikmalarim',
+    'skills.frontend.sub': '2 yil',
+    'skills.python.sub': '1 yil',
+    'skills.html.sub': 'frontend asosi',
+    'skills.js.sub': 'interaktivlik',
+    'exp.label': '// experience',
+    'exp.heading': 'Mening yo\u2018lim',
+    'exp.item1.year': '2023 — BOSHLANISH',
+    'exp.item1.title': 'IT sohasidagi birinchi qadamlar',
+    'exp.item1.desc': 'Dasturlash asoslarini o\u2018rganishni boshladim, HTML va CSS bilan tanishdim. Birinchi veb-sahifalarni yaratdim.',
+    'exp.item2.year': '2024 — FRONTEND',
+    'exp.item2.title': 'Frontend Development',
+    'exp.item2.desc': 'JavaScript\u2019ni chuqurroq o\u2018rgandim, interaktiv saytlar yaratishni o\u2018rgandim. UI-dizaynda faol mashq qildim.',
+    'exp.item3.year': '2025 — PYTHON',
+    'exp.item3.title': 'Python Programming',
+    'exp.item3.desc': 'Python\u2019ni o\u2018zlashtirdim — skriptlar, vazifalarni avtomatlashtirish va backend asoslari. Ko\u2018nikmalar to\u2018plamimni kengaytirdim.',
+    'exp.item4.year': '2026 — HOZIR',
+    'exp.item4.title': 'To\u2018liq huquqli IT-mutaxassis',
+    'exp.item4.desc': '3 yillik amaliy tajriba. Frontend 98%, Python 87%. Har kuni rivojlanishda davom etmoqda.',
+    'certs.label': '// certificates',
+    'certs.heading': 'Mening sertifikatlarim',
+    'certs.item1.desc': 'Sertifikat Mars IT School\u2019da Backend-dasturlash kursini muvaffaqiyatli tamomlaganligini tasdiqlaydi. O\u2018qish davomida server dasturlash asoslari, Python\u2019da dasturlash, ma\u2019lumotlar bazalari bilan ishlash, API va veb-ilovalar yaratish o\u2018rganildi.',
+    'certs.item2.title': 'Frontend dasturchi',
+    'hobbies.label': '// hobbies',
+    'hobbies.heading': 'Mening qiziqishlarim',
+    'hobbies.item1': 'Bo\u2018sh vaqtimda kichik loyihalar yaratishni yaxshi ko\u2018raman.',
+    'hobbies.item2': 'Zerikkanimda do\u2018stlar bilan yayrash uchun CS 2 yoki PUBG Mobile o\u2018ynayman.',
+    'hobbies.item3': 'Sevimli sport turlarim — suzish va boks.',
+    'telegram.label': '// telegram',
+    'telegram.heading': 'Mening telegram kanalim',
+    'telegram.name': 'Telegram-kanal',
+    'telegram.desc': 'Loyihalarim va yangiliklarimni kuzatib borish uchun obuna bo\u2018ling.',
+    'telegram.button': 'Kanalni ochish',
+    'footer.bdayLabel': 'Tug\u2018ilgan sana:',
+    'footer.contactLabel': 'MEN BILAN BOG\u2018LANING:'
+  },
+  en: {
+    'nav.exp': '// experience',
+    'nav.certs': '// certificates',
+    'nav.hobbies': '// hobbies',
+    'nav.footer': '// contact',
+    'hero.label': '// IT Developer Portfolio',
+    'hero.age': 'Age: 14 \u00A0|\u00A0 Born: 01.01.2012',
+    'hero.desc': 'A young IT developer with a passion for code. Specializes in frontend development and Python. Already 3 years in IT.',
+    'hero.scroll': 'scroll',
+    'badge.frontend': 'Frontend Dev',
+    'badge.python': 'Python Dev',
+    'badge.exp': '3 years of experience',
+    'about.label': '// about',
+    'about.heading': 'Who I am',
+    'about.name.label': 'Name',
+    'about.age.label': 'Age',
+    'about.age.value': '14 years old',
+    'about.spec.label': 'Specialty',
+    'about.exp.label': 'Experience',
+    'about.exp.value': '3 years',
+    'skills.label': '// skills',
+    'skills.heading': 'My skills',
+    'skills.frontend.sub': '2 years',
+    'skills.python.sub': '1 year',
+    'skills.html.sub': 'frontend basics',
+    'skills.js.sub': 'interactivity',
+    'exp.label': '// experience',
+    'exp.heading': 'My journey',
+    'exp.item1.year': '2023 — START',
+    'exp.item1.title': 'First steps in IT',
+    'exp.item1.desc': 'Started learning programming basics, got familiar with HTML and CSS. Built my first web pages.',
+    'exp.item2.year': '2024 — FRONTEND',
+    'exp.item2.title': 'Frontend Development',
+    'exp.item2.desc': 'Went deeper into JavaScript, learned to build interactive sites. Practiced UI development a lot.',
+    'exp.item3.year': '2025 — PYTHON',
+    'exp.item3.title': 'Python Programming',
+    'exp.item3.desc': 'Learned Python — scripting, task automation and backend basics. Expanded my skill set.',
+    'exp.item4.year': '2026 — NOW',
+    'exp.item4.title': 'Full-fledged IT specialist',
+    'exp.item4.desc': '3 years of hands-on experience. Frontend 98%, Python 87%. Keeps growing every day.',
+    'certs.label': '// certificates',
+    'certs.heading': 'My certificates',
+    'certs.item1.desc': 'This certificate confirms successful completion of the Backend Development course at Mars IT School, covering server-side basics, Python programming, databases, APIs and web app development.',
+    'certs.item2.title': 'Frontend Developer',
+    'hobbies.label': '// hobbies',
+    'hobbies.heading': 'My hobbies',
+    'hobbies.item1': 'I like building small projects in my free time.',
+    'hobbies.item2': 'When I\u2019m bored, I play CS 2 or PUBG Mobile to have fun with friends.',
+    'hobbies.item3': 'My favorite sports are swimming and boxing.',
+    'telegram.label': '// telegram',
+    'telegram.heading': 'My Telegram channel',
+    'telegram.name': 'Telegram channel',
+    'telegram.desc': 'Subscribe to follow my projects and updates.',
+    'telegram.button': 'Open channel',
+    'footer.bdayLabel': 'Date of birth:',
+    'footer.contactLabel': 'CONTACT ME:'
+  }
+};
+
+function setLanguage(lang) {
+  const dict = translations[lang];
+  if (!dict) return;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.documentElement.setAttribute('lang', lang);
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+});
+</script>
+</body>
+</html>
